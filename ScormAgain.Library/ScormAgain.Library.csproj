@@ -1,0 +1,21 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <Target Name="RunNpmInstall" BeforeTargets="Build">
+    <Exec Command="npm install" WorkingDirectory="$(ProjectDir)" ContinueOnError="true" />
+  </Target>
+
+  <Target Name="RunNpmBuild" BeforeTargets="Build">
+    <Exec Command="npm run build" WorkingDirectory="$(ProjectDir)" ContinueOnError="false" />
+  </Target>
+
+  <Target Name="CopyBuiltJsToWeb" AfterTargets="Build">
+    <Copy SourceFiles="$(ProjectDir)dist\scorm-again-build-library.umd.js" DestinationFiles="..\ScormLms.BlazorServer\wwwroot\js\scorm\scorm-again-build-library.umd.js" Condition="Exists('$(ProjectDir)dist\scorm-again-build-library.umd.js')" />
+    <Copy SourceFiles="$(ProjectDir)dist\scorm-again-build-library.js" DestinationFiles="..\ScormLms.BlazorServer\wwwroot\js\scorm\scorm-again-build-library.js" Condition="Exists('$(ProjectDir)dist\scorm-again-build-library.js')" />
+  </Target>
+</Project>

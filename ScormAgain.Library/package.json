@@ -1,0 +1,29 @@
+{
+  "name": "scorm-again-build",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "main": "./dist/scorm-again-build-library.umd.js",
+  "module": "./dist/scorm-again-build-library.js",
+  "types": "./dist/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/scorm-again-build-library.js",
+      "require": "./dist/scorm-again-build-library.umd.js",
+      "default": "./dist/scorm-again-build-library.umd.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "vite build",
+    "prepublishOnly": "npm run build",
+    "clean": "rm -rf dist"
+  },
+  "devDependencies": {
+    "scorm-again": "^2.6.5",
+    "vite": "^6.3.1"
+  }
+}
