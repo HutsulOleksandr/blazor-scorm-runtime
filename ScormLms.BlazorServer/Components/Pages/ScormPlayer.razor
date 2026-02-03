@@ -1,0 +1,50 @@
+@page "/scorm/player/{PackageId:guid}"
+@inject IScormPackageService PackageService
+@inject IScormProgressService ProgressService
+@inject IJSRuntime JSRuntime
+@inject NavigationManager Navigation
+@inject ILogger<ScormPlayer> Logger
+@implements IAsyncDisposable
+@rendermode InteractiveServer
+
+<PageTitle>SCORM Player</PageTitle>
+
+@if (isLoading || isInitializing)
+{
+    <div class="loading-screen">
+        <div class="loading-content">
+            <div class="spinner-border text-primary" role="status" style="width: 3rem; height: 3rem;">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <h4 class="mt-4">Loading SCORM Course</h4>
+            <p class="text-muted">@(isInitializing ? "Initializing SCORM runtime..." : "Preparing content...")</p>
+        </div>
+    </div>
+}
+else if (!string.IsNullOrEmpty(errorMessage))
+{
+    <div class="container mt-4">
+        <div class="alert alert-danger" role="alert">
+            @errorMessage
+        </div>
+        <button class="btn btn-secondary" @onclick="NavigateToUpload">
+            Back to Upload
+        </button>
+    </div>
+}
+else
+{
+    <div class="scorm-container">
+        <div class="scorm-progress-bar">
+            <ScormProgressDisplay PackageId="@PackageId" ProgressUpdated="HandleProgressUpdated" />
+        </div>
+        <div class="scorm-content">
+            <iframe id="scorm-frame" 
+                    src="@entryPoint" 
+                    class="w-100 h-100 border-0"
+                    style="min-height: 600px;"
+                    allowfullscreen>
+            </iframe>
+        </div>
+    </div>
+}

@@ -1,0 +1,38 @@
+@inject IScormProgressService ProgressService
+@implements IAsyncDisposable
+
+<div class="progress-container">
+    <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
+        <div>
+            <strong>Progress:</strong>
+            <span class="badge bg-primary ms-2">@FormatCompletion()</span>
+        </div>
+        <div>
+            <strong>Status:</strong>
+            <span class="badge @GetStatusBadgeClass() ms-2">@progress?.LessonStatus ?? "Not Started"</span>
+        </div>
+        @if (progress?.ScoreMax > 0)
+        {
+            <div>
+                <strong>Score:</strong>
+                <span class="badge bg-info ms-2">@FormatScore()</span>
+            </div>
+        }
+    </div>
+    <div class="progress" style="height: 30px;">
+        <div class="progress-bar @GetProgressBarClass() progress-bar-striped progress-bar-animated" 
+             role="progressbar" 
+             style="width: @GetProgressPercentage()%" 
+             aria-valuenow="@GetProgressPercentage()" 
+             aria-valuemin="0" 
+             aria-valuemax="100">
+            <span class="progress-text">@GetProgressPercentage()%</span>
+        </div>
+    </div>
+    @if (progress?.TotalTime > TimeSpan.Zero)
+    {
+        <div class="mt-2 text-muted small">
+            <strong>Time Spent:</strong> @FormatTime(progress.TotalTime)
+        </div>
+    }
+</div>

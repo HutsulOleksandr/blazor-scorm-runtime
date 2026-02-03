@@ -1,0 +1,75 @@
+@page "/scorm/upload"
+@inject IScormPackageService PackageService
+@inject NavigationManager Navigation
+@inject IJSRuntime JSRuntime
+@inject ILogger<ScormUpload> Logger
+@rendermode InteractiveServer
+
+<PageTitle>Upload SCORM Package</PageTitle>
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="mb-0">Upload SCORM Package</h3>
+                </div>
+                <div class="card-body">
+                    @if (isUploading)
+                    {
+                        <div class="text-center py-4">
+                            <div class="spinner-border text-primary" role="status">
+                                <span class="visually-hidden">Uploading...</span>
+                            </div>
+                            <p class="mt-3">Uploading and processing package...</p>
+                        </div>
+                    }
+                    else
+                    {
+                        @if (!string.IsNullOrEmpty(errorMessage))
+                        {
+                            <div class="alert alert-danger mb-3" role="alert">
+                                <h5 class="alert-heading">Upload Failed</h5>
+                                <p class="mb-0"><strong>Error:</strong> @errorMessage</p>
+                                <hr>
+                                <p class="mb-0 small">Please check the file and try again. Make sure it's a valid SCORM package.</p>
+                            </div>
+                        }
+
+                        @if (successfulPackageId.HasValue)
+                        {
+                            <div class="alert alert-success mb-3" role="alert">
+                                <h5 class="alert-heading">Upload Successful!</h5>
+                                <p class="mb-2">Package ID: <code>@successfulPackageId.Value</code></p>
+                                <a href="/scorm/player/@successfulPackageId.Value" class="btn btn-primary">
+                                    Open SCORM Course
+                                </a>
+                            </div>
+                        }
+
+                        <div class="mb-4">
+                            <label class="form-label">Select SCORM Package (ZIP file)</label>
+                            <InputFile OnChange="HandleFileSelected" 
+                                       class="form-control" 
+                                       accept=".zip"
+                                       disabled="@isUploading" />
+                            <div class="form-text">Please select a valid SCORM 1.2 or SCORM 2004 package file.</div>
+                        </div>
+
+                        @if (selectedFile != null)
+                        {
+                            <div class="alert alert-info mb-3">
+                                <strong>Selected:</strong> @selectedFile.Name (@FormatFileSize(selectedFile.Size))
+                            </div>
+                            <button class="btn btn-primary w-100" 
+                                    @onclick="UploadFile" 
+                                    disabled="@isUploading">
+                                Upload Package
+                            </button>
+                        }
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

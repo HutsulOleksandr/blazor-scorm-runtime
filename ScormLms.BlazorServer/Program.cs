@@ -1,10 +1,17 @@
 using ScormLms.BlazorServer.Components;
+using ScormLms.BlazorServer.Services;
+using ScormLms.BlazorServer.Infrastructure;
+using ScormRuntime.Core.Interfaces;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
+
+builder.Services.AddScoped<IScormPackageRepository, InMemoryScormPackageRepository>();
+builder.Services.AddScoped<IScormProgressRepository, InMemoryScormProgressRepository>();
+builder.Services.AddScoped<IScormPackageService, ScormPackageService>();
+builder.Services.AddScoped<IScormProgressService, ScormProgressService>();
 
 var app = builder.Build();
 
