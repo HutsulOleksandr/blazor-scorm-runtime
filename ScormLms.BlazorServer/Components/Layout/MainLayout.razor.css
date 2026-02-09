@@ -95,4 +95,15 @@ main {
         position: absolute;
         right: 0.75rem;
         top: 0.5rem;
+        font-size: 1.25rem;
+        color: #2c3e50;
+        transition: color 0.2s ease;
+    }
+
+    #blazor-error-ui .dismiss:hover {
+        color: #e74c3c;
+    }
+
+    #blazor-error-ui .dismiss i {
+        display: inline-block;
     }

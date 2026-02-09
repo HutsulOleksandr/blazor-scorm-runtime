@@ -1,0 +1,52 @@
+@page "/courses"
+@rendermode InteractiveServer
+
+<PageTitle>Courses - SCORM Player</PageTitle>
+
+<div class="course-list-container">
+    <div class="header-section">
+        <h1>Available Courses</h1>
+        <a href="/upload" class="btn btn-primary">
+            <span class="icon">+</span> Upload New Course
+        </a>
+    </div>
+
+    @if (_loading)
+    {
+        <div class="loading">Loading courses...</div>
+    }
+    else if (!_courses.Any())
+    {
+        <div class="empty-state">
+            <div class="empty-icon"><i class="bi bi-book"></i></div>
+            <h2>No courses available</h2>
+            <p>Upload your first SCORM package to get started.</p>
+            <a href="/upload" class="btn btn-primary">Upload Course</a>
+        </div>
+    }
+    else
+    {
+        <div class="course-grid">
+            @foreach (var course in _courses)
+            {
+                <div class="course-card">
+                    <div class="course-icon"><i class="bi bi-journal-bookmark-fill"></i></div>
+                    <h3>@course.Title</h3>
+                    @if (!string.IsNullOrEmpty(course.Description))
+                    {
+                        <p class="course-description">@course.Description</p>
+                    }
+                    <div class="course-meta">
+                        <span class="meta-item">Version: @course.Version</span>
+                        <span class="meta-item">@course.CreatedAt.ToString("MMM dd, yyyy")</span>
+                    </div>
+                    <div class="course-actions">
+                        <button class="btn btn-primary" @onclick="() => LaunchCourse(course.Id)">
+                            Launch Course
+                        </button>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

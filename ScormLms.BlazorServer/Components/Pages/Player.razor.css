@@ -1,0 +1,213 @@
+.player-loading {
+    text-align: center;
+    padding: 3rem;
+    color: #7f8c8d;
+}
+
+.player-container {
+    display: flex;
+    flex-direction: column;
+    height: calc(100vh - 60px);
+    background: white;
+}
+
+.player-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 2rem;
+    border-bottom: 1px solid #ecf0f1;
+    background: white;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.player-title-section {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.btn-back {
+    background: none;
+    border: none;
+    color: #3498db;
+    cursor: pointer;
+    font-size: 1rem;
+    padding: 0.5rem;
+    transition: color 0.2s ease;
+}
+
+.btn-back:hover {
+    color: #2980b9;
+}
+
+.player-header h1 {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: #2c3e50;
+    margin: 0;
+}
+
+.progress-info {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.status-badge {
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    text-transform: capitalize;
+}
+
+.status-complete {
+    background: #d4edda;
+    color: #155724;
+}
+
+.status-incomplete {
+    background: #fff3cd;
+    color: #856404;
+}
+
+.status-passed {
+    background: #d1ecf1;
+    color: #0c5460;
+}
+
+.status-failed {
+    background: #f8d7da;
+    color: #721c24;
+}
+
+.score {
+    color: #7f8c8d;
+    font-size: 0.9rem;
+}
+
+.player-content {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+}
+
+.scorm-iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+    display: block;
+}
+
+.scorm-iframe.hidden {
+    display: none;
+}
+
+.player-error {
+    text-align: center;
+    padding: 4rem 2rem;
+}
+
+.player-error h2 {
+    color: #2c3e50;
+    margin-bottom: 1rem;
+}
+
+.player-error p {
+    color: #7f8c8d;
+    margin-bottom: 2rem;
+}
+
+/* SCORM Loading Overlay */
+.scorm-loading-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+}
+
+.scorm-loading-content {
+    text-align: center;
+    color: white;
+    max-width: 500px;
+    padding: 2rem;
+}
+
+.scorm-loading-content h2 {
+    font-size: 1.75rem;
+    margin-bottom: 1rem;
+    font-weight: 600;
+}
+
+.scorm-loading-content p {
+    font-size: 1rem;
+    margin-bottom: 2rem;
+    opacity: 0.9;
+}
+
+.spinner-large {
+    border: 5px solid rgba(255, 255, 255, 0.3);
+    border-top: 5px solid white;
+    border-radius: 50%;
+    width: 60px;
+    height: 60px;
+    animation: spin 1s linear infinite;
+    margin: 0 auto 2rem;
+}
+
+.loading-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin-top: 2rem;
+}
+
+.loading-step {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.75rem;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    transition: all 0.3s ease;
+}
+
+.loading-step.active {
+    background: rgba(255, 255, 255, 0.2);
+    transform: scale(1.02);
+}
+
+.loading-step.completed {
+    background: rgba(76, 175, 80, 0.3);
+}
+
+.step-icon {
+    font-size: 1.25rem;
+    width: 24px;
+    text-align: center;
+    font-weight: bold;
+}
+
+.loading-step.active .step-icon {
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+@media (max-width: 768px) {
+    .player-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}

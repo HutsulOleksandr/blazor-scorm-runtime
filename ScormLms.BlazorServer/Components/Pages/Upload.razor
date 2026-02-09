@@ -1,0 +1,47 @@
+@page "/upload"
+@rendermode InteractiveServer
+
+<PageTitle>Upload Course - SCORM Player</PageTitle>
+
+<div class="upload-container">
+    <div class="upload-card">
+        <h1>Upload SCORM Package</h1>
+        <p class="upload-description">Select a SCORM package (ZIP file) to upload and make it available for learning.</p>
+
+        <div class="file-input-wrapper">
+            <InputFile OnChange="HandleFileSelected" class="file-input" accept=".zip" />
+            <div class="file-input-label">
+                <span class="file-input-icon"><i class="bi bi-folder-fill"></i></span>
+                <span>Click to select a SCORM package (ZIP file)</span>
+            </div>
+        </div>
+        
+        @if (!string.IsNullOrEmpty(_selectedFileName))
+        {
+            <div class="file-info">
+                <span class="file-name"><i class="bi bi-file-earmark-zip-fill"></i> @_selectedFileName</span>
+                <span class="file-size">@FormatFileSize(_fileSize)</span>
+            </div>
+        }
+
+        @if (!string.IsNullOrEmpty(_errorMessage))
+        {
+            <div class="alert alert-danger">@_errorMessage</div>
+        }
+
+        @if (_uploading)
+        {
+            <div class="upload-progress">
+                <div class="spinner"></div>
+                <p>Uploading and processing package...</p>
+            </div>
+        }
+
+        <div class="upload-actions">
+            <button class="btn btn-primary" @onclick="HandleUpload" disabled="@(_uploading || string.IsNullOrEmpty(_selectedFileName))">
+                Upload Package
+            </button>
+            <a href="/courses" class="btn btn-secondary">Cancel</a>
+        </div>
+    </div>
+</div>

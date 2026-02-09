@@ -1,0 +1,82 @@
+@page "/player/{CourseId}"
+@rendermode InteractiveServer
+
+<PageTitle>@(_package?.Title ?? "Course Player") - SCORM Player</PageTitle>
+
+@if (_loading)
+{
+    <div class="player-loading">
+        <div class="spinner"></div>
+        <p>Loading course...</p>
+    </div>
+}
+else if (_package == null)
+{
+    <div class="player-error">
+        <h2>Course not found</h2>
+        <p>The requested course could not be found.</p>
+        <a href="/courses" class="btn btn-primary">Back to Courses</a>
+    </div>
+}
+else
+{
+    <div class="player-container">
+        <div class="player-header">
+            <div class="player-title-section">
+                <button class="btn-back" @onclick="GoBack">
+                    ← Back
+                </button>
+                <h1>@_package.Title</h1>
+            </div>
+            @if (_progress != null)
+            {
+                <div class="progress-info">
+                    <span class="status-badge status-@_progress.CompletionStatus.ToLower()">
+                        @_progress.CompletionStatus
+                    </span>
+                    @if (_progress.Score > 0)
+                    {
+                        <span class="score">Score: @_progress.Score.ToString("F0")%</span>
+                    }
+                </div>
+            }
+        </div>
+
+        <div class="player-content">
+            @if (!_scormReady)
+            {
+                <div class="scorm-loading-overlay">
+                    <div class="scorm-loading-content">
+                        <div class="spinner-large"></div>
+                        <h2>Initializing SCORM Connection</h2>
+                        <p>Please wait while we establish a connection with the learning management system...</p>
+                        <div class="loading-steps">
+                            <div class="loading-step @(_scormSteps.Initialized ? "completed" : _scormSteps.Initializing ? "active" : "")">
+                                <span class="step-icon">@(_scormSteps.Initialized ? "✓" : _scormSteps.Initializing ? "⟳" : "○")</span>
+                                <span>Initializing SCORM API</span>
+                            </div>
+                            <div class="loading-step @(_scormSteps.Connected ? "completed" : _scormSteps.Connecting ? "active" : "")">
+                                <span class="step-icon">@(_scormSteps.Connected ? "✓" : _scormSteps.Connecting ? "⟳" : "○")</span>
+                                <span>Connecting to LMS</span>
+                            </div>
+                            <div class="loading-step @(_scormSteps.Ready ? "completed" : "")">
+                                <span class="step-icon">@(_scormSteps.Ready ? "✓" : "○")</span>
+                                <span>Loading course content</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+            @if (_scormReady)
+            {
+                <iframe 
+                    id="scorm-frame"
+                    src="@_courseUrl"
+                    class="scorm-iframe"
+                    allow="fullscreen"
+                    @ref="_iframeRef">
+                </iframe>
+            }
+        </div>
+    </div>
+}
