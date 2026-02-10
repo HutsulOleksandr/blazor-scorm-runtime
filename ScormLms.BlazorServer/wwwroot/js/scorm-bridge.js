@@ -12,7 +12,6 @@ window.ScormBridge = {
     saveTimeout: null,
 
     initialize: function (courseId, learnerId, dotNetRef) {
-        console.log('[SCORM Bridge] Initializing for course:', courseId, 'learner:', learnerId);
         this.courseId = courseId;
         this.learnerId = learnerId;
         this.dotNetRef = dotNetRef;
@@ -23,19 +22,13 @@ window.ScormBridge = {
         this.startSlideTracking();
         
         const frame = document.getElementById('scorm-frame');
-        if (!frame) {
-            console.warn('[SCORM Bridge] Iframe not found');
+        if (!frame)
             return;
-        }
-
-        console.log('[SCORM Bridge] Iframe found, src:', frame.src);
 
         if (frame.contentDocument && frame.contentDocument.readyState === 'complete') {
-            console.log('[SCORM Bridge] Iframe already loaded');
             this.waitForScormAPI();
         } else {
             frame.addEventListener('load', () => {
-                console.log('[SCORM Bridge] Iframe load event fired, searching for SCORM API...');
                 setTimeout(() => {
                     this.waitForScormAPI();
                 }, 1000);
@@ -45,7 +38,6 @@ window.ScormBridge = {
                 try {
                     if (frame.contentDocument && frame.contentDocument.readyState === 'complete') {
                         clearInterval(checkLoaded);
-                        console.log('[SCORM Bridge] Iframe loaded (detected via polling)');
                         setTimeout(() => {
                             this.waitForScormAPI();
                         }, 1000);
@@ -60,27 +52,22 @@ window.ScormBridge = {
 
     setupParentAPI: function () {
         if (!window.API && !window.API_1484_11) {
-            console.log('[SCORM Bridge] Setting up parent window API');
             const self = this;
             const initializeFunc = (param) => {
-                console.log('[SCORM Bridge] Initialize/LMSInitialize called with param:', param);
                 return 'true';
             };
             
             const finishFunc = (param) => {
-                console.log('[SCORM Bridge] Finish/LMSFinish called with param:', param);
                 self.saveProgress();
                 return 'true';
             };
             
             const getValueFunc = (element) => {
                 const value = self.dataStore[element] || '';
-                console.log('[SCORM Bridge] GetValue/LMSGetValue:', element, '=', value);
                 return value;
             };
             
             const setValueFunc = (element, value) => {
-                console.log('[SCORM Bridge] SetValue/LMSSetValue:', element, '=', value);
                 self.dataStore[element] = value;
                 clearTimeout(self.saveTimeout);
                 self.saveTimeout = setTimeout(() => {
@@ -90,7 +77,6 @@ window.ScormBridge = {
             };
             
             const commitFunc = (param) => {
-                console.log('[SCORM Bridge] Commit/LMSCommit called');
                 self.saveProgress();
                 return 'true';
             };
@@ -101,18 +87,9 @@ window.ScormBridge = {
                 LMSGetValue: getValueFunc,
                 LMSSetValue: setValueFunc,
                 LMSCommit: commitFunc,
-                LMSGetLastError: () => {
-                    console.log('[SCORM Bridge] LMSGetLastError called');
-                    return '0';
-                },
-                LMSGetErrorString: (errorCode) => {
-                    console.log('[SCORM Bridge] LMSGetErrorString called with code:', errorCode);
-                    return '';
-                },
-                LMSGetDiagnostic: (errorCode) => {
-                    console.log('[SCORM Bridge] LMSGetDiagnostic called with code:', errorCode);
-                    return '';
-                },
+                LMSGetLastError: () => '0',
+                LMSGetErrorString: (errorCode) => '',
+                LMSGetDiagnostic: (errorCode) => '',
 
                 Initialize: initializeFunc,
                 Terminate: finishFunc,
@@ -131,10 +108,6 @@ window.ScormBridge = {
             window.API_1484_11 = apiObject;
             window.parent.API_1484_11 = apiObject;
             window.top.API_1484_11 = apiObject;
-            
-            console.log('[SCORM Bridge] Parent window API created and made available in window, window.parent, and window.top');
-        } else {
-            console.log('[SCORM Bridge] Parent window API already exists');
         }
     },
 
@@ -149,38 +122,30 @@ window.ScormBridge = {
     loadFromLocalStorage: function () {
         try {
             const key = this.getStorageKey();
-            if (!key || !window.localStorage) {
+            if (!key || !window.localStorage)
                 return;
-            }
 
             const stored = window.localStorage.getItem(key);
-            if (!stored) {
+            if (!stored)
                 return;
-            }
 
             const parsed = JSON.parse(stored);
-            if (parsed && typeof parsed === 'object') {
+            if (parsed && typeof parsed === 'object')
                 this.dataStore = parsed;
-                console.log('[SCORM Bridge] Loaded progress from localStorage for key:', key);
-            }
         } catch (e) {
-            console.error('[SCORM Bridge] Failed to load progress from localStorage:', e);
         }
     },
 
     saveToLocalStorage: function (data) {
         try {
             const key = this.getStorageKey();
-            if (!key || !window.localStorage) {
+            if (!key || !window.localStorage)
                 return;
-            }
 
             this.dataStore = Object.assign({}, this.dataStore || {}, data || {});
 
             window.localStorage.setItem(key, JSON.stringify(this.dataStore));
-            console.log('[SCORM Bridge] Saved progress to localStorage for key:', key);
         } catch (e) {
-            console.error('[SCORM Bridge] Failed to save progress to localStorage:', e);
         }
     },
 
@@ -233,19 +198,14 @@ window.ScormBridge = {
                     clearInterval(this.checkInterval);
                     this.checkInterval = null;
                     this.setupProgressTracking();
-                    console.log('[SCORM Bridge] SCORM API found and initialized', api);
                     return;
                 }
             } catch (e) {
-                if (attempts % 10 === 0) {
-                    console.log('[SCORM Bridge] Still checking for API... (attempt ' + attempts + ')');
-                }
             }
             
             if (attempts >= maxAttempts) {
                 clearInterval(this.checkInterval);
                 this.checkInterval = null;
-                console.warn('[SCORM Bridge] SCORM API not found after maximum attempts. The course may not use SCORM, or it may be loading asynchronously.');
             }
         }, 300); 
     },
@@ -292,9 +252,8 @@ window.ScormBridge = {
     },
 
     applyStoredDataToApi: function () {
-        if (!this.scormAPI || !this.scormAPI.LMSSetValue || !this.dataStore) {
+        if (!this.scormAPI || !this.scormAPI.LMSSetValue || !this.dataStore)
             return;
-        }
 
         try {
             for (const key in this.dataStore) {
@@ -305,9 +264,7 @@ window.ScormBridge = {
                 } catch (inner) {
                 }
             }
-            console.log('[SCORM Bridge] Applied stored SCORM data to API');
         } catch (e) {
-            console.error('[SCORM Bridge] Failed to apply stored SCORM data to API:', e);
         }
     },
 
@@ -357,11 +314,9 @@ window.ScormBridge = {
 
                 if (this.dotNetRef) {
                     this.dotNetRef.invokeMethodAsync('UpdateSlideProgress', current, total).catch(function (e) {
-                        console.error('[SCORM Bridge] Failed to update slide progress:', e);
                     });
                 }
             } catch (e) {
-                console.error('[SCORM Bridge] Error tracking slide progress:', e);
             }
         };
 
@@ -422,11 +377,9 @@ window.ScormBridge = {
                 }
             }
 
-            if (Object.keys(filteredData).length > 0) {
+            if (Object.keys(filteredData).length > 0)
                 this.saveToLocalStorage(filteredData);
-            }
         } catch (e) {
-            console.error('[SCORM Bridge] Error reading SCORM data:', e);
         }
     },
 
@@ -443,4 +396,62 @@ window.ScormBridge = {
         this.initialized = false;
         this.scormAPI = null;
     }
+};
+
+window.clickFileInput = function (inputId) {
+    const input = document.getElementById(inputId);
+    if (input) {
+        input.click();
+    }
+};
+
+window.clearFileInput = function (inputId) {
+    const input = document.getElementById(inputId);
+    if (input) {
+        input.value = '';
+    }
+};
+
+window.setupFileDrop = function (inputId, dropZoneId) {
+    const input = document.getElementById(inputId);
+    const dropZone = document.getElementById(dropZoneId);
+    
+    if (!input || !dropZone)
+        return;
+
+    ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+        dropZone.addEventListener(eventName, preventDefaults, false);
+        document.body.addEventListener(eventName, preventDefaults, false);
+    });
+
+    function preventDefaults(e) {
+        e.preventDefault();
+        e.stopPropagation();
+    }
+
+    ['dragenter', 'dragover'].forEach(eventName => {
+        dropZone.addEventListener(eventName, () => {
+            dropZone.classList.add('drag-over');
+        }, false);
+    });
+
+    ['dragleave', 'drop'].forEach(eventName => {
+        dropZone.addEventListener(eventName, () => {
+            dropZone.classList.remove('drag-over');
+        }, false);
+    });
+
+    dropZone.addEventListener('drop', function (e) {
+        const dt = e.dataTransfer;
+        const files = dt.files;
+
+        if (files.length > 0) {
+            const dataTransfer = new DataTransfer();
+            dataTransfer.items.add(files[0]);
+            input.files = dataTransfer.files;
+            
+            const event = new Event('change', { bubbles: true });
+            input.dispatchEvent(event);
+        }
+    }, false);
 };

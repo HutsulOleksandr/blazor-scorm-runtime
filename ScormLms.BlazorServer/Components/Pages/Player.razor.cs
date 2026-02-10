@@ -81,86 +81,48 @@ public partial class Player : IAsyncDisposable
 
     private async Task ConfigureIframeApi()
     {
-        try
-        {
-            await JSRuntime.InvokeVoidAsync("eval", @"
-                const frame = document.getElementById('scorm-frame');
-                if (frame && frame.contentWindow) {
-                    try {
-                        if (window.API) {
-                            frame.contentWindow.API = window.API;
-                            frame.contentWindow.parent.API = window.API;
-                            frame.contentWindow.top.API = window.API;
-                            console.log('[SCORM Bridge] API injected into iframe');
-                        }
-                    } catch(e) {
-                        console.log('[SCORM Bridge] Could not set API in iframe:', e);
-                    }
+        await JSRuntime.InvokeVoidAsync("eval", @"
+            const frame = document.getElementById('scorm-frame');
+            if (frame && frame.contentWindow) {
+                if (window.API) {
+                    frame.contentWindow.API = window.API;
+                    frame.contentWindow.parent.API = window.API;
+                    frame.contentWindow.top.API = window.API;
                 }
-            ");
-        }
-        catch (Exception ex)
-        {
-            Logger.LogWarning(ex, "Could not configure iframe API access");
-        }
+            }
+        ");
     }
 
     private async Task LoadCourse()
     {
         _loading = true;
         
-        try
-        {
-            _package = await PackageService.GetPackageAsync(CourseId);
-            if (_package == null)
-            {
-                return;
-            }
-
-            _courseUrl = $"/courses/{CourseId}/{_package.EntryPoint}";
-            _progress = await ProgressService.GetOrCreateProgressAsync(CourseId, LearnerId);
-        }
-        catch (Exception ex)
-        {
-            Logger.LogError(ex, "Failed to load course {CourseId}", CourseId);
-        }
-        finally
+        _package = await PackageService.GetPackageAsync(CourseId);
+        if (_package is null)
         {
             _loading = false;
+            return;
         }
+
+        _courseUrl = $"/courses/{CourseId}/{_package.EntryPoint}";
+        _progress = await ProgressService.GetOrCreateProgressAsync(CourseId, LearnerId);
+        _loading = false;
     }
 
     private async Task InitializeScormBridge()
     {
-        try
-        {
-            _ = WaitForScormReady();
-            
-            _dotNetRef = DotNetObjectReference.Create(this);
-            await JSRuntime.InvokeVoidAsync("window.ScormBridge.initialize", CourseId, LearnerId, _dotNetRef);
-            _isInitialized = true;
-        }
-        catch (Exception ex)
-        {
-            Logger.LogError(ex, "Failed to initialize SCORM bridge");
-            await Task.Delay(2000);
-            _scormReady = true;
-            StateHasChanged();
-        }
+        _ = WaitForScormReady();
+        
+        _dotNetRef = DotNetObjectReference.Create(this);
+        await JSRuntime.InvokeVoidAsync("window.ScormBridge.initialize", CourseId, LearnerId, _dotNetRef);
+        _isInitialized = true;
     }
 
     [JSInvokable]
     public async Task SaveProgressAsync(string courseId, string learnerId, Dictionary<string, string> scormData)
     {
-        try
-        {
-            _progress = await ProgressService.UpdateProgressAsync(courseId, learnerId, scormData);
-            StateHasChanged();
-        }
-        catch (Exception ex)
-        {
-            Logger.LogError(ex, "Failed to save progress");
-        }
+        _progress = await ProgressService.UpdateProgressAsync(courseId, learnerId, scormData);
+        StateHasChanged();
     }
 
     [JSInvokable]
@@ -186,22 +148,21 @@ public partial class Player : IAsyncDisposable
 
     public async ValueTask DisposeAsync()
     {
-        if (_isInitialized)
+        if (!_isInitialized)
         {
-            try
-            {
-                await JSRuntime.InvokeVoidAsync("window.ScormBridge.terminate");
-            }
-            catch (InvalidOperationException)
-            {
-            }
-            catch (JSDisconnectedException)
-            {
-            }
-            catch (Exception ex)
-            {
-                Logger.LogError(ex, "Error during SCORM bridge termination");
-            }
+            _dotNetRef?.Dispose();
+            return;
+        }
+
+        try
+        {
+            await JSRuntime.InvokeVoidAsync("window.ScormBridge.terminate");
+        }
+        catch (InvalidOperationException)
+        {
+        }
+        catch (JSDisconnectedException)
+        {
         }
         
         _dotNetRef?.Dispose();

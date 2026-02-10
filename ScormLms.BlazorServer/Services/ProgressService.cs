@@ -6,21 +6,16 @@ namespace ScormLms.BlazorServer.Services;
 public class ProgressService : IProgressService
 {
     private readonly IProgressRepository _repository;
-    private readonly ILogger<ProgressService> _logger;
 
-    public ProgressService(IProgressRepository repository, ILogger<ProgressService> logger)
+    public ProgressService(IProgressRepository repository)
     {
         _repository = repository;
-        _logger = logger;
     }
 
     public async Task<CourseProgress> GetOrCreateProgressAsync(string courseId, string learnerId)
     {
         var progress = await _repository.GetAsync(courseId, learnerId);
-        if (progress != null)
-        {
-            return progress;
-        }
+        if (progress is not null) return progress;
 
         progress = new CourseProgress
         {
@@ -51,11 +46,8 @@ public class ProgressService : IProgressService
         if (scormData.TryGetValue("cmi.core.lesson_location", out var location))
             progress.LessonLocation = location;
 
-        if (scormData.TryGetValue("cmi.core.session_time", out var timeStr))
-        {
-            if (TimeSpan.TryParse(timeStr, out var time))
-                progress.TimeSpent = progress.TimeSpent.Add(time);
-        }
+        if (scormData.TryGetValue("cmi.core.session_time", out var timeStr) && TimeSpan.TryParse(timeStr, out var time))
+            progress.TimeSpent = progress.TimeSpent.Add(time);
 
         foreach (var kvp in scormData)
         {
