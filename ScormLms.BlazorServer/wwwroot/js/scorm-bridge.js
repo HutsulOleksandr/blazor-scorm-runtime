@@ -5,17 +5,20 @@ window.ScormBridge = {
     scormAPI: null,
     initialized: false,
     checkInterval: null,
-    dataStore: {}, 
+    dataStore: {},
     slideCurrent: null,
     slideTotal: null,
     slideCheckInterval: null,
+    saveTimeout: null,
 
     initialize: function (courseId, learnerId, dotNetRef) {
         console.log('[SCORM Bridge] Initializing for course:', courseId, 'learner:', learnerId);
         this.courseId = courseId;
         this.learnerId = learnerId;
         this.dotNetRef = dotNetRef;
-        
+
+        this.loadFromLocalStorage();
+
         this.setupParentAPI();
         this.startSlideTracking();
         
@@ -110,8 +113,9 @@ window.ScormBridge = {
                     console.log('[SCORM Bridge] LMSGetDiagnostic called with code:', errorCode);
                     return '';
                 },
+
                 Initialize: initializeFunc,
-                Finish: finishFunc,
+                Terminate: finishFunc,
                 GetValue: getValueFunc,
                 SetValue: setValueFunc,
                 Commit: commitFunc,
@@ -131,6 +135,52 @@ window.ScormBridge = {
             console.log('[SCORM Bridge] Parent window API created and made available in window, window.parent, and window.top');
         } else {
             console.log('[SCORM Bridge] Parent window API already exists');
+        }
+    },
+
+    getStorageKey: function () {
+        if (!this.courseId || !this.learnerId) {
+            return null;
+        }
+
+        return 'scorm_progress_' + this.courseId + '_' + this.learnerId;
+    },
+
+    loadFromLocalStorage: function () {
+        try {
+            const key = this.getStorageKey();
+            if (!key || !window.localStorage) {
+                return;
+            }
+
+            const stored = window.localStorage.getItem(key);
+            if (!stored) {
+                return;
+            }
+
+            const parsed = JSON.parse(stored);
+            if (parsed && typeof parsed === 'object') {
+                this.dataStore = parsed;
+                console.log('[SCORM Bridge] Loaded progress from localStorage for key:', key);
+            }
+        } catch (e) {
+            console.error('[SCORM Bridge] Failed to load progress from localStorage:', e);
+        }
+    },
+
+    saveToLocalStorage: function (data) {
+        try {
+            const key = this.getStorageKey();
+            if (!key || !window.localStorage) {
+                return;
+            }
+
+            this.dataStore = Object.assign({}, this.dataStore || {}, data || {});
+
+            window.localStorage.setItem(key, JSON.stringify(this.dataStore));
+            console.log('[SCORM Bridge] Saved progress to localStorage for key:', key);
+        } catch (e) {
+            console.error('[SCORM Bridge] Failed to save progress to localStorage:', e);
         }
     },
 
@@ -230,13 +280,35 @@ window.ScormBridge = {
 
         setInterval(() => {
             this.saveProgress();
-        }, 5000); 
+        }, 5000);
 
         window.addEventListener('beforeunload', () => {
             this.saveProgress();
         });
 
         this.startSlideTracking();
+
+        this.applyStoredDataToApi();
+    },
+
+    applyStoredDataToApi: function () {
+        if (!this.scormAPI || !this.scormAPI.LMSSetValue || !this.dataStore) {
+            return;
+        }
+
+        try {
+            for (const key in this.dataStore) {
+                if (!Object.prototype.hasOwnProperty.call(this.dataStore, key)) continue;
+                const value = this.dataStore[key];
+                try {
+                    this.scormAPI.LMSSetValue(key, value);
+                } catch (inner) {
+                }
+            }
+            console.log('[SCORM Bridge] Applied stored SCORM data to API');
+        } catch (e) {
+            console.error('[SCORM Bridge] Failed to apply stored SCORM data to API:', e);
+        }
     },
 
     startSlideTracking: function () {
@@ -298,21 +370,19 @@ window.ScormBridge = {
     },
 
     saveProgress: function () {
-        if (!this.dotNetRef) return;
-
         try {
             const scormData = {};
-            
+
             const getFromStore = (key) => {
                 return this.dataStore[key] || null;
             };
-            
+
             const getValue = (key) => {
                 const storeValue = getFromStore(key);
                 if (storeValue !== null) {
                     return storeValue;
                 }
-                
+
                 if (this.scormAPI) {
                     try {
                         return this.scormAPI.LMSGetValue ? this.scormAPI.LMSGetValue(key) : null;
@@ -320,7 +390,7 @@ window.ScormBridge = {
                         return null;
                     }
                 }
-                
+
                 return null;
             };
 
@@ -352,9 +422,13 @@ window.ScormBridge = {
                 }
             }
 
-            if (Object.keys(filteredData).length > 0 && this.dotNetRef) {
-                this.dotNetRef.invokeMethodAsync('SaveProgressAsync', this.courseId, this.learnerId, filteredData)
-                    .catch(err => console.error('[SCORM Bridge] Failed to save progress:', err));
+            if (Object.keys(filteredData).length > 0) {
+                this.saveToLocalStorage(filteredData);
+
+                if (this.dotNetRef) {
+                    this.dotNetRef.invokeMethodAsync('SaveProgressAsync', this.courseId, this.learnerId, filteredData)
+                        .catch(err => console.error('[SCORM Bridge] Failed to save progress via .NET bridge:', err));
+                }
             }
         } catch (e) {
             console.error('[SCORM Bridge] Error reading SCORM data:', e);
