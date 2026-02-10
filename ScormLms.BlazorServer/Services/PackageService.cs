@@ -239,9 +239,10 @@ public class PackageService : IPackageService
         return await _repository.CreateAsync(package);
     }
 
-    public Task<IEnumerable<CoursePackage>> GetAllPackagesAsync()
+    public async Task<IEnumerable<CoursePackage>> GetAllPackagesAsync()
     {
-        return _repository.GetAllAsync();
+        await ReloadPackagesFromDiskAsync();
+        return await _repository.GetAllAsync();
     }
 
     public async Task<CoursePackage?> GetPackageAsync(string id)

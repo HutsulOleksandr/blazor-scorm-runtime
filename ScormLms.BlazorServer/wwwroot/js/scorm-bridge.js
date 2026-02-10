@@ -424,11 +424,6 @@ window.ScormBridge = {
 
             if (Object.keys(filteredData).length > 0) {
                 this.saveToLocalStorage(filteredData);
-
-                if (this.dotNetRef) {
-                    this.dotNetRef.invokeMethodAsync('SaveProgressAsync', this.courseId, this.learnerId, filteredData)
-                        .catch(err => console.error('[SCORM Bridge] Failed to save progress via .NET bridge:', err));
-                }
             }
         } catch (e) {
             console.error('[SCORM Bridge] Error reading SCORM data:', e);
