@@ -6,6 +6,9 @@ window.ScormBridge = {
     initialized: false,
     checkInterval: null,
     dataStore: {}, 
+    slideCurrent: null,
+    slideTotal: null,
+    slideCheckInterval: null,
 
     initialize: function (courseId, learnerId, dotNetRef) {
         console.log('[SCORM Bridge] Initializing for course:', courseId, 'learner:', learnerId);
@@ -14,6 +17,7 @@ window.ScormBridge = {
         this.dotNetRef = dotNetRef;
         
         this.setupParentAPI();
+        this.startSlideTracking();
         
         const frame = document.getElementById('scorm-frame');
         if (!frame) {
@@ -231,6 +235,66 @@ window.ScormBridge = {
         window.addEventListener('beforeunload', () => {
             this.saveProgress();
         });
+
+        this.startSlideTracking();
+    },
+
+    startSlideTracking: function () {
+        if (this.slideCheckInterval) {
+            clearInterval(this.slideCheckInterval);
+            this.slideCheckInterval = null;
+        }
+
+        const update = () => {
+            const frame = document.getElementById('scorm-frame');
+            if (!frame || !frame.contentWindow) {
+                return;
+            }
+
+            try {
+                const win = frame.contentWindow;
+                let total = null;
+                let current = null;
+
+                if (Array.isArray(win.pageArray)) {
+                    total = win.pageArray.length;
+                }
+
+                if (typeof win.currentPage === 'number') {
+                    current = win.currentPage;
+                } else if (this.scormAPI && this.scormAPI.LMSGetValue) {
+                    const locationValue = this.scormAPI.LMSGetValue('cmi.location');
+                    if (locationValue !== null && locationValue !== undefined && locationValue !== '') {
+                        const parsed = parseInt(locationValue, 10);
+                        if (!isNaN(parsed)) {
+                            current = parsed;
+                        }
+                    }
+                }
+
+                if (total === null || current === null || total <= 0) {
+                    return;
+                }
+
+                if (this.slideCurrent === current && this.slideTotal === total) {
+                    return;
+                }
+
+                this.slideCurrent = current;
+                this.slideTotal = total;
+
+                if (this.dotNetRef) {
+                    this.dotNetRef.invokeMethodAsync('UpdateSlideProgress', current, total).catch(function (e) {
+                        console.error('[SCORM Bridge] Failed to update slide progress:', e);
+                    });
+                }
+            } catch (e) {
+                console.error('[SCORM Bridge] Error tracking slide progress:', e);
+            }
+        };
+
+        update();
+        this.slideCheckInterval = setInterval(update, 1000);
     },
 
     saveProgress: function () {
@@ -301,6 +365,10 @@ window.ScormBridge = {
         if (this.checkInterval) {
             clearInterval(this.checkInterval);
             this.checkInterval = null;
+        }
+        if (this.slideCheckInterval) {
+            clearInterval(this.slideCheckInterval);
+            this.slideCheckInterval = null;
         }
         this.saveProgress();
         this.initialized = false;

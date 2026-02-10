@@ -28,18 +28,29 @@ else
                 </button>
                 <h1>@_package.Title</h1>
             </div>
-            @if (_progress != null)
-            {
-                <div class="progress-info">
-                    <span class="status-badge status-@_progress.CompletionStatus.ToLower()">
-                        @_progress.CompletionStatus
-                    </span>
-                    @if (_progress.Score > 0)
-                    {
-                        <span class="score">Score: @_progress.Score.ToString("F0")%</span>
-                    }
-                </div>
-            }
+            <div class="player-header-right">
+                @if (_progress != null)
+                {
+                    <div class="progress-info">
+                        <span class="status-badge status-@_progress.CompletionStatus.ToLower()">
+                            @_progress.CompletionStatus
+                        </span>
+                        @if (_progress.Score > 0)
+                        {
+                            <span class="score">Score: @_progress.Score.ToString("F0")%</span>
+                        }
+                    </div>
+                }
+                @if (_totalSlides > 0)
+                {
+                    <div class="slide-progress">
+                        <div class="slide-progress-bar">
+                            <div class="slide-progress-fill" style="width:@SlideProgressPercent%"></div>
+                        </div>
+                        <span class="slide-progress-text">@SlideProgressPercent% (Slide @(_currentSlideIndex + 1) of @_totalSlides)</span>
+                    </div>
+                }
+            </div>
         </div>
 
         <div class="player-content">

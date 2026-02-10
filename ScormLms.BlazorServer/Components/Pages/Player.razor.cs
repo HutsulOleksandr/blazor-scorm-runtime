@@ -20,6 +20,8 @@ public partial class Player : IAsyncDisposable
     private bool _loading = true;
     private string _courseUrl = string.Empty;
     private ElementReference _iframeRef;
+    private int _currentSlideIndex;
+    private int _totalSlides;
     private bool _isInitialized;
     private bool _scormReady;
     private DotNetObjectReference<Player>? _dotNetRef;
@@ -35,6 +37,8 @@ public partial class Player : IAsyncDisposable
         public bool Connected { get; set; }
         public bool Ready { get; set; }
     }
+
+    private int SlideProgressPercent => _totalSlides > 0 ? (int)Math.Round((decimal)(_currentSlideIndex + 1) / _totalSlides * 100) : 0;
 
     protected override Task OnInitializedAsync()
     {
@@ -157,6 +161,22 @@ public partial class Player : IAsyncDisposable
         {
             Logger.LogError(ex, "Failed to save progress");
         }
+    }
+
+    [JSInvokable]
+    public void UpdateSlideProgress(int currentIndex, int totalSlides)
+    {
+        if (totalSlides <= 0) return;
+
+        if (currentIndex < 0)
+            currentIndex = 0;
+
+        if (currentIndex >= totalSlides)
+            currentIndex = totalSlides - 1;
+
+        _currentSlideIndex = currentIndex;
+        _totalSlides = totalSlides;
+        StateHasChanged();
     }
 
     private void GoBack()
